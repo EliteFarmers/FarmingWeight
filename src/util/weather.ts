@@ -263,8 +263,8 @@ export interface WeatherWindow {
 }
 
 function weatherWindow(start: number): WeatherWindow {
-	const date = new SkyBlockTime(start * 1000);
-	const extreme = date.dayOfYear % 9 === 6;
+	const elapsedDays = Math.floor((start - SkyBlockTime.SkyBlockEpochSeconds) / SKYBLOCK_DAY_SECONDS);
+	const extreme = elapsedDays % 9 === 8;
 	return { start, end: start + SKYBLOCK_DAY_SECONDS, type: extreme ? 'extreme' : 'mild' };
 }
 
