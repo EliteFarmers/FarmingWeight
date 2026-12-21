@@ -8,7 +8,7 @@ test('Upgrade cost merge', () => {
 			[ITEM_IDS.EnchantedWheat]: 10,
 		},
 		coins: 100,
-		copper: 200,
+		brass: 200,
 		bits: 50,
 		medals: {
 			gold: 1,
@@ -23,7 +23,7 @@ test('Upgrade cost merge', () => {
 			[ITEM_IDS.EnchantedGoldenCarrot]: 2,
 		},
 		coins: 50,
-		copper: 100,
+		brass: 100,
 		bits: 25,
 		medals: {
 			gold: 1,
@@ -38,7 +38,7 @@ test('Upgrade cost merge', () => {
 			[ITEM_IDS.EnchantedGoldenCarrot]: 2,
 		},
 		coins: 150,
-		copper: 300,
+		brass: 300,
 		bits: 75,
 		medals: {
 			gold: 2,
@@ -54,13 +54,13 @@ test('Apply cost merge', () => {
 			[ITEM_IDS.EnchantedWheat]: 10,
 		},
 		coins: 100,
-		copper: 200,
+		brass: 200,
 		applyCost: {
 			items: {
 				[ITEM_IDS.EnchantedWheat]: 5,
 			},
 			coins: 50,
-			copper: 100,
+			brass: 100,
 		},
 	};
 
@@ -70,13 +70,13 @@ test('Apply cost merge', () => {
 			[ITEM_IDS.EnchantedGoldenCarrot]: 2,
 		},
 		coins: 50,
-		copper: 100,
+		brass: 100,
 		applyCost: {
 			items: {
 				[ITEM_IDS.EnchantedGoldenCarrot]: 1,
 			},
 			coins: 25,
-			copper: 50,
+			brass: 50,
 		},
 	};
 
@@ -88,14 +88,14 @@ test('Apply cost merge', () => {
 			[ITEM_IDS.EnchantedGoldenCarrot]: 2,
 		},
 		coins: 150,
-		copper: 300,
+		brass: 300,
 		applyCost: {
 			items: {
 				[ITEM_IDS.EnchantedWheat]: 5,
 				[ITEM_IDS.EnchantedGoldenCarrot]: 1,
 			},
 			coins: 75,
-			copper: 150,
+			brass: 150,
 		},
 	});
 });

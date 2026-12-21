@@ -3,7 +3,7 @@ import type { JacobContestMedal } from '../util/jacob.js';
 export interface UpgradeCost {
 	items?: Record<string, number>;
 	coins?: number;
-	copper?: number;
+	brass?: number;
 	bits?: number;
 	kernels?: number;
 	sowdust?: number;
@@ -30,8 +30,8 @@ function addCost(left: UpgradeCost, right: UpgradeCost) {
 	if (right.coins) {
 		left.coins = (left.coins || 0) + (right.coins || 0);
 	}
-	if (right.copper) {
-		left.copper = (left.copper || 0) + (right.copper || 0);
+	if (right.brass) {
+		left.brass = (left.brass || 0) + (right.brass || 0);
 	}
 	if (right.bits) {
 		left.bits = (left.bits || 0) + (right.bits || 0);

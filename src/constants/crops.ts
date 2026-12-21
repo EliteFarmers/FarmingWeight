@@ -126,10 +126,10 @@ function cropRngDrops(crop: Crop): CropRngDrop[] {
 export const CROP_INFO: Record<Crop, CropInfo> = {
 	[Crop.Cactus]: {
 		name: 'Cactus',
-		npc: 4,
+		npc: 1.5,
 		drops: 2,
 		breaks: 2,
-		toolXpFactor: 1.5,
+		toolXpFactor: 2,
 		fortuneType: Stat.CactusFortune,
 		exportable: true,
 		exportableCost: {
@@ -152,9 +152,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Carrot]: {
 		name: 'Carrot',
-		npc: 3,
+		npc: 1.5,
 		drops: 3,
-		toolXpFactor: 3.5,
+		toolXpFactor: 3,
 		fortuneType: Stat.CarrotFortune,
 		replenish: true,
 		exportable: true,
@@ -178,9 +178,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.CocoaBeans]: {
 		name: 'Cocoa Beans',
-		npc: 3,
+		npc: 1,
 		drops: 3,
-		toolXpFactor: 1.5,
+		toolXpFactor: 3,
 		fortuneType: Stat.CocoaBeanFortune,
 		replenish: true,
 		exportable: true,
@@ -204,9 +204,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Melon]: {
 		name: 'Melon',
-		npc: 2,
+		npc: 0.5,
 		drops: 5,
-		toolXpFactor: 4,
+		toolXpFactor: 5,
 		fortuneType: Stat.MelonFortune,
 		startingTool: 'MELON_DICER',
 		crafts: [
@@ -223,9 +223,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Mushroom]: {
 		name: 'Mushroom',
-		npc: 10,
+		npc: 3.5,
 		drops: 1,
-		toolXpFactor: 0.95,
+		toolXpFactor: 1,
 		exportable: true,
 		fortuneType: Stat.MushroomFortune,
 		exportableCost: {
@@ -265,9 +265,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.NetherWart]: {
 		name: 'Nether Wart',
-		npc: 4,
+		npc: 1.5,
 		drops: 2.5,
-		toolXpFactor: 3,
+		toolXpFactor: 2.5,
 		replenish: true,
 		exportable: true,
 		fortuneType: Stat.NetherWartFortune,
@@ -291,7 +291,7 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Potato]: {
 		name: 'Potato',
-		npc: 3,
+		npc: 1.5,
 		drops: 3,
 		toolXpFactor: 3,
 		replenish: true,
@@ -311,9 +311,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Pumpkin]: {
 		name: 'Pumpkin',
-		npc: 10,
+		npc: 3,
 		drops: 1,
-		toolXpFactor: 0.85,
+		toolXpFactor: 1,
 		exportable: true,
 		fortuneType: Stat.PumpkinFortune,
 		exportableCost: {
@@ -336,7 +336,7 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.SugarCane]: {
 		name: 'Sugar Cane',
-		npc: 4,
+		npc: 1.5,
 		drops: 2,
 		breaks: 2,
 		toolXpFactor: 2,
@@ -356,9 +356,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Wheat]: {
 		name: 'Wheat',
-		npc: 6,
+		npc: 2.5,
 		drops: 1,
-		toolXpFactor: 1,
+		toolXpFactor: 2.5,
 		exportable: true,
 		fortuneType: Stat.WheatFortune,
 		exportableCost: {
@@ -381,9 +381,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Seeds]: {
 		name: 'Seeds',
-		npc: 3,
+		npc: 1,
 		drops: 1.5,
-		toolXpFactor: 1,
+		toolXpFactor: 1.5,
 		replenish: true,
 		fortuneType: Stat.WheatFortune,
 		startingTool: 'THEORETICAL_HOE_WHEAT_1',
@@ -400,7 +400,7 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Sunflower]: {
 		name: 'Sunflower',
-		npc: 4,
+		npc: 2,
 		drops: 2,
 		toolXpFactor: 2,
 		fortuneType: Stat.SunflowerFortune,
@@ -420,7 +420,7 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.Moonflower]: {
 		name: 'Moonflower',
-		npc: 4,
+		npc: 2,
 		drops: 2,
 		toolXpFactor: 2,
 		fortuneType: Stat.MoonflowerFortune,
@@ -440,9 +440,9 @@ export const CROP_INFO: Record<Crop, CropInfo> = {
 	},
 	[Crop.WildRose]: {
 		name: 'Wild Rose',
-		npc: 4,
+		npc: 2,
 		drops: 2,
-		toolXpFactor: 1.5,
+		toolXpFactor: 2,
 		fortuneType: Stat.WildRoseFortune,
 		replenish: true,
 		exportable: true,

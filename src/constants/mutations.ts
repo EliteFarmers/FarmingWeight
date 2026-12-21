@@ -141,7 +141,7 @@ export interface GreenhouseMutation {
 	effects?: Record<string, { value?: number }>;
 	analysis: {
 		baseCost: number;
-		copper: number;
+		brass: number;
 	};
 }
 
@@ -196,7 +196,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 1000000,
-				copper: 500,
+				brass: 500,
 			},
 		},
 		godseed: {
@@ -292,7 +292,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 1000000,
-				copper: 500,
+				brass: 500,
 			},
 		},
 		choconut: {
@@ -327,7 +327,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		coalroot: {
@@ -378,7 +378,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 80000,
-				copper: 40,
+				brass: 40,
 			},
 		},
 		devourer: {
@@ -433,7 +433,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000000,
-				copper: 5000,
+				brass: 5000,
 			},
 		},
 		lonelily: {
@@ -468,7 +468,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 50000,
-				copper: 25,
+				brass: 25,
 			},
 		},
 		soggybud: {
@@ -511,7 +511,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 60000,
-				copper: 30,
+				brass: 30,
 			},
 		},
 		ashwreath: {
@@ -557,7 +557,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		duskbloom: {
@@ -618,7 +618,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 80000,
-				copper: 40,
+				brass: 40,
 			},
 		},
 		dustgrain: {
@@ -655,7 +655,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		fleshtrap: {
@@ -704,7 +704,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 360000,
-				copper: 180,
+				brass: 180,
 			},
 		},
 		glasscorn: {
@@ -755,7 +755,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 4000000,
-				copper: 2000,
+				brass: 2000,
 			},
 		},
 		noctilume: {
@@ -806,7 +806,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 300000,
-				copper: 150,
+				brass: 150,
 			},
 		},
 		scourroot: {
@@ -854,7 +854,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		shadevine: {
@@ -907,7 +907,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		snoozling: {
@@ -978,7 +978,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 600000,
-				copper: 300,
+				brass: 300,
 			},
 		},
 		timestalk: {
@@ -1037,7 +1037,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 19000000,
-				copper: 9500,
+				brass: 9500,
 			},
 		},
 		blastberry: {
@@ -1088,7 +1088,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 240000,
-				copper: 120,
+				brass: 120,
 			},
 		},
 		cheesebite: {
@@ -1146,7 +1146,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 160000,
-				copper: 80,
+				brass: 80,
 			},
 		},
 		chloronite: {
@@ -1203,7 +1203,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 40000,
-				copper: 20,
+				brass: 20,
 			},
 		},
 		chocoberry: {
@@ -1254,7 +1254,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 60000,
-				copper: 30,
+				brass: 30,
 			},
 		},
 		creambloom: {
@@ -1289,7 +1289,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 60000,
-				copper: 30,
+				brass: 30,
 			},
 		},
 		gloomgourd: {
@@ -1337,7 +1337,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		shellfruit: {
@@ -1371,7 +1371,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 500000,
-				copper: 250,
+				brass: 250,
 			},
 		},
 		thornshade: {
@@ -1420,7 +1420,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 80000,
-				copper: 40,
+				brass: 40,
 			},
 		},
 		veilshroom: {
@@ -1470,7 +1470,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 10000,
-				copper: 5,
+				brass: 5,
 			},
 		},
 		all_in_aloe: {
@@ -1521,7 +1521,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 4600000,
-				copper: 2300,
+				brass: 2300,
 			},
 		},
 		cindershade: {
@@ -1572,7 +1572,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 80000,
-				copper: 40,
+				brass: 40,
 			},
 		},
 		jerryflower: {
@@ -1590,7 +1590,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 20000,
-				copper: 10,
+				brass: 10,
 			},
 		},
 		phantomleaf: {
@@ -1638,7 +1638,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 3000000,
-				copper: 1500,
+				brass: 1500,
 			},
 		},
 		puffercloud: {
@@ -1696,7 +1696,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 1000000,
-				copper: 500,
+				brass: 500,
 			},
 		},
 		startlevine: {
@@ -1749,7 +1749,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 500000,
-				copper: 250,
+				brass: 250,
 			},
 		},
 		thunderling: {
@@ -1798,7 +1798,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 800000,
-				copper: 400,
+				brass: 400,
 			},
 		},
 		turtlellini: {
@@ -1836,7 +1836,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 240000,
-				copper: 120,
+				brass: 120,
 			},
 		},
 		witherbloom: {
@@ -1871,7 +1871,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 40000,
-				copper: 20,
+				brass: 20,
 			},
 		},
 		chorus_fruit: {
@@ -1925,7 +1925,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 600000,
-				copper: 300,
+				brass: 300,
 			},
 		},
 		// devourer_root: {
@@ -2030,7 +2030,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 160000,
-				copper: 80,
+				brass: 80,
 			},
 		},
 		stoplight_petal: {
@@ -2081,7 +2081,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 4000000,
-				copper: 2000,
+				brass: 2000,
 			},
 		},
 		plantboy_advance: {
@@ -2132,7 +2132,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 700000,
-				copper: 350,
+				brass: 350,
 			},
 		},
 		do_not_eat_shroom: {
@@ -2190,7 +2190,7 @@ function getGreenhouseMutationsBase(): Record<string, Omit<GreenhouseMutation, '
 			},
 			analysis: {
 				baseCost: 240000,
-				copper: 120,
+				brass: 120,
 			},
 		},
 	} as const;

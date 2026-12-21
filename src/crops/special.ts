@@ -5,7 +5,8 @@ export function calculateAverageSpecialCrops(
 	blocksBroken: number,
 	crop: Crop,
 	armor: 0 | 1 | 2 | 3 | 4,
-	multiplier = 1
+	multiplier = 1,
+	npcPrice?: number
 ) {
 	const type = MATCHING_SPECIAL_CROP[crop];
 
@@ -17,6 +18,6 @@ export function calculateAverageSpecialCrops(
 		id: id,
 		type: type,
 		amount: amount,
-		npc: npc * amount,
+		npc: (npcPrice ?? npc) * amount,
 	};
 }
