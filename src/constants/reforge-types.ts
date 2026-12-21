@@ -59,7 +59,7 @@ export interface Reforge {
 		name: string;
 		id: string;
 		npc?: number;
-		copper?: number;
+		brass?: number;
 	};
 	appliesTo: ReforgeTarget[];
 	tiers: Partial<ReforgeTiers>;

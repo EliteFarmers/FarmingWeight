@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { Crop, MAX_CROP_FORTUNE } from '../constants/crops.js';
 import { FarmingMechanic } from '../constants/mechanics.js';
+import { SpecialCrop } from '../constants/specialcrops.js';
 import { Stat } from '../constants/stats.js';
 import { buildEffectEnvironmentFromOptions, type EffectEnvironmentOptions } from '../effects/environment.js';
 import type { Effect } from '../effects/types.js';
@@ -139,7 +140,7 @@ test('Rate calc test', () => {
 	const seeds = cropResult(drops, Crop.Seeds);
 
 	expect(wheat.collection).toBe(48_000);
-	expect(wheat.npcPrice).toBe(6);
+	expect(wheat.npcPrice).toBe(2.5);
 
 	expect(netherWart.otherCollection['Fermento']).toBeCloseTo(1.68, 8);
 	expect(sugarCane.otherCollection['Fermento']).toBeCloseTo(1.68, 8);
@@ -227,17 +228,17 @@ test('Max fortune results', () => {
 test('Tool Exp Capsules include seeds for wheat', () => {
 	const result = detailed({
 		crop: Crop.Wheat,
-		blocksBroken: 50_000,
+		blocksBroken: 125_000,
 		farmingFortune: 100,
 		bountiful: true,
 		mooshroom: false,
 		maxTool: true,
 	});
 
-	// With 100 farming fortune: wheat collection = 100k, seeds (merged) = 100k.
-	// Capsules are based on (wheat collection + seeds) / 200k => 1 capsule.
-	expect(result.otherCollection['Seeds']).toBe(100_000);
-	expect(result.items[Crop.Seeds]).toBe(100_000);
+	// With 100 farming fortune: wheat collection = 250k, seeds (merged) = 250k.
+	// Capsules are based on (wheat collection + seeds) / 2.5 / 200k => 1 capsule.
+	expect(result.otherCollection['Seeds']).toBe(250_000);
+	expect(result.items[Crop.Seeds]).toBe(250_000);
 
 	expect(result.items['TOOL_EXP_CAPSULE']).toBe(1);
 	expect(result.otherCollection['Tool Exp Capsule']).toBe(1);
@@ -246,7 +247,7 @@ test('Tool Exp Capsules include seeds for wheat', () => {
 
 test('Tool Exp Capsules include seeds for wheat (average drops)', () => {
 	const drops = averageDetailed({
-		blocksBroken: 50_000,
+		blocksBroken: 125_000,
 		farmingFortune: 100,
 		bountiful: true,
 		mooshroom: false,
@@ -254,8 +255,23 @@ test('Tool Exp Capsules include seeds for wheat (average drops)', () => {
 	});
 
 	const wheat = cropResult(drops, Crop.Wheat);
-	expect(wheat.otherCollection['Seeds']).toBe(100_000);
+	expect(wheat.otherCollection['Seeds']).toBe(250_000);
 	expect(wheat.items['TOOL_EXP_CAPSULE']).toBe(1);
+});
+
+test('Tool Exp Capsules use overridden tool XP divisors', () => {
+	const result = detailed({
+		crop: Crop.Melon,
+		blocksBroken: 40_000,
+		farmingFortune: 100,
+		bountiful: true,
+		mooshroom: false,
+		maxTool: true,
+		toolXpFactors: { [Crop.Melon]: 4 },
+	});
+
+	// 40k blocks * 5 drops * 2x fortune = 400k melons, / 4 / 200k => 0.5 capsules
+	expect(result.items['TOOL_EXP_CAPSULE']).toBeCloseTo(0.5, 8);
 });
 
 test('Tool Exp Capsules preserve progress across partial calculation intervals', () => {
@@ -456,6 +472,17 @@ test('Overbloom increases rare crops and rare item drops', () => {
 	);
 });
 
+test('Special crop coins use overridden NPC prices, with and without rare drop effects', () => {
+	for (const effects of [[], [overbloomEffect(5)]]) {
+		const options = { crop: Crop.Moonflower, blocksBroken: 100_000, bountiful: true, mooshroom: false, effects };
+		const base = detailed(options);
+		const preview = detailed({ ...options, specialCropNpcPrices: { [SpecialCrop.Helianthus]: 500_000 } });
+
+		expect(preview.items['HELIANTHUS']).toBe(base.items['HELIANTHUS']);
+		expect(preview.coinSources[SpecialCrop.Helianthus]).toBeCloseTo((base.items['HELIANTHUS'] ?? 0) * 500_000, 4);
+	}
+});
+
 test('Multiple additive rare effects stack correctly', () => {
 	const result = detailed({
 		crop: Crop.NetherWart,
@@ -598,4 +625,21 @@ test('Mooshroom Cow mushrooms are counted on top of farmed mushrooms', () => {
 
 	expect(withPet.bySource[MOOSHROOM_DROP_SOURCE]?.items[Crop.Mushroom]).toBe(10_000);
 	expect(withPet.items[Crop.Mushroom]).toBe(withoutPet.items[Crop.Mushroom]! + 10_000);
+});
+
+test('NPC price overrides replace crop sell prices', () => {
+	const base = detailed({ crop: Crop.Wheat, blocksBroken: 72_000, mooshroom: true });
+	const preview = detailed({
+		crop: Crop.Wheat,
+		blocksBroken: 72_000,
+		mooshroom: true,
+		npcPrices: { [Crop.Wheat]: 6, [Crop.Seeds]: 3, [Crop.Mushroom]: 1.75 },
+	});
+
+	expect(preview.npcPrice).toBe(6);
+	expect(preview.collection).toBe(base.collection);
+	expect(preview.coinSources['Collection']).toBeCloseTo((base.coinSources['Collection']! * 6) / 2.5, -1);
+	expect(preview.coinSources['Seeds']).toBe(base.coinSources['Seeds']! * 3);
+	expect(preview.coinSources['Mooshroom']).toBe(base.coinSources['Mooshroom']! / 2);
+	expect(preview.npcCoins).toBeGreaterThan(base.npcCoins);
 });

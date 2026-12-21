@@ -87,8 +87,12 @@ export function getFortuneRequiredForCollection(options: FortuneRequiredCalculat
 	return Math.ceil(fortune);
 }
 
-export function getNPCProfitFromCrops(crop: Crop, amount: number): number {
-	const { npc } = getCropInfo(crop);
+export function getCropNpcPrice(crop: Crop, npcPrices?: Partial<Record<Crop, number>>): number {
+	return npcPrices?.[crop] ?? getCropInfo(crop).npc ?? 0;
+}
+
+export function getNPCProfitFromCrops(crop: Crop, amount: number, npcPrices?: Partial<Record<Crop, number>>): number {
+	const npc = getCropNpcPrice(crop, npcPrices);
 	if (!npc) return 0;
 	return npc * amount;
 }

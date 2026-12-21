@@ -15,6 +15,6 @@ test('Composter Upgrades', () => {
 			[ITEM_IDS.Fermento]: 21,
 			[ITEM_IDS.CondensedFermento]: 14,
 		},
-		copper: 35650,
+		brass: 35650,
 	});
 });

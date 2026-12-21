@@ -37,13 +37,13 @@ export const SPECIAL_CROP_INFO = {
 	[SpecialCrop.Helianthus]: {
 		id: 'HELIANTHUS',
 		name: 'Helianthus',
-		npc: 275_000,
+		npc: 500_000,
 		rates: [0.00002, 0.00002, 0.00003, 0.00004],
 	},
 	[SpecialCrop.CondensedHelianthus]: {
 		id: 'CONDENSED_HELIANTHUS',
 		name: 'Condensed Helianthus',
-		npc: 2_475_000,
+		npc: 4_500_000,
 		rates: [0, 0, 0, 0],
 	},
 };

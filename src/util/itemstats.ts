@@ -42,10 +42,10 @@ export function getRarityFromLore(lore: string[]) {
 
 function getRarity<T = Rarity>(line: string, fallback?: T): Rarity | T {
 	switch (true) {
-		case line.includes('COMMON'):
-			return Rarity.Common;
 		case line.includes('UNCOMMON'):
 			return Rarity.Uncommon;
+		case line.includes('COMMON'):
+			return Rarity.Common;
 		case line.includes('RARE'):
 			return Rarity.Rare;
 		case line.includes('EPIC'):

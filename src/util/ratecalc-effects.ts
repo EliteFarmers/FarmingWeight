@@ -3,6 +3,7 @@ import { FarmingMechanic } from '../constants/mechanics.js';
 import { MATCHING_SPECIAL_CROP, SPECIAL_CROP_INFO, type SpecialCrop } from '../constants/specialcrops.js';
 import { calculateAverageSpecialCrops } from '../crops/special.js';
 import { produceAddedDrops, resolveDropEffects, resolveMechanicMultiplier } from '../effects/resolver.js';
+import { getCropNpcPrice } from './ratecalc.js';
 import type {
 	AppliedEffect,
 	DropContext,
@@ -27,6 +28,12 @@ export interface CalculateDetailedDropsFromEffectsOptions {
 	toolReforge?: string;
 	/** Fortune added when falling back to `MAX_CROP_FORTUNE` without Bountiful (Blessed minus Bountiful at the tool's max rarity). */
 	maxFortuneReforgeAdjustment?: number;
+	/** Replaces the NPC sell price of these crops, ex: to preview a price change. */
+	npcPrices?: Partial<Record<Crop, number>>;
+	/** Replaces the NPC sell price of these special crops, ex: to preview a price change. */
+	specialCropNpcPrices?: Partial<Record<SpecialCrop, number>>;
+	/** Replaces the tool XP divisor of these crops, ex: to preview a rebalance. */
+	toolXpFactors?: Partial<Record<Crop, number>>;
 	/** Effects from every active source (tools, armor, pets, chips, ...) that apply to this crop. */
 	effects: readonly Effect[];
 	/** Environment for the calc. Built by `buildEffectEnvironment(player, crop)`. */
@@ -205,7 +212,8 @@ export function calculateDetailedDropsFromEffects(
 	if (fortune <= 0 || blocksBroken < 0) return result;
 
 	const cropInfo = getCropInfo(crop);
-	const { drops, npc, breaks = 1, replenish = false } = cropInfo;
+	const { drops, breaks = 1, replenish = false } = cropInfo;
+	const npc = getCropNpcPrice(crop, calcOptions.npcPrices);
 	result.npcPrice = npc;
 	if (!drops) return result;
 
@@ -218,13 +226,19 @@ export function calculateDetailedDropsFromEffects(
 	}
 	if (calcOptions.mooshroom) {
 		const mushroomDrops = Math.round(blocksBroken * breaks);
-		result.coinSources['Mooshroom'] = mushroomDrops * CROP_INFO[Crop.Mushroom].npc;
+		result.coinSources['Mooshroom'] = mushroomDrops * getCropNpcPrice(Crop.Mushroom, calcOptions.npcPrices);
 		result.otherCollection['Mushroom'] = mushroomDrops;
 		addDrop(result, MOOSHROOM_DROP_SOURCE, 'items', Crop.Mushroom, mushroomDrops);
 	}
 
 	const armorPieces = Math.min(Math.max(calcOptions.armorPieces ?? 4, 0), 4) as 0 | 1 | 2 | 3 | 4;
-	const baseSpecialCrops = calculateAverageSpecialCrops(blocksBroken, crop, armorPieces, 1);
+	const baseSpecialCrops = calculateAverageSpecialCrops(
+		blocksBroken,
+		crop,
+		armorPieces,
+		1,
+		calcOptions.specialCropNpcPrices?.[MATCHING_SPECIAL_CROP[crop]]
+	);
 	result.otherCollection[baseSpecialCrops.type] = baseSpecialCrops.amount;
 	addDrop(result, BASE_DROP_SOURCE, 'items', baseSpecialCrops.id, baseSpecialCrops.amount);
 	result.coinSources[baseSpecialCrops.type] = baseSpecialCrops.npc;
@@ -263,7 +277,7 @@ export function calculateDetailedDropsFromEffects(
 			env,
 			crop,
 		});
-		const toolXpFactor = cropInfo.toolXpFactor ?? 1;
+		const toolXpFactor = calcOptions.toolXpFactors?.[crop] ?? cropInfo.toolXpFactor ?? 1;
 		const capsules =
 			((result.collection + (result.otherCollection['Seeds'] ?? 0)) * multiplier) / toolXpFactor / 200_000;
 		if (capsules > 0) {
@@ -307,7 +321,7 @@ export function calculateDetailedDropsFromEffects(
 			result.otherCollection[candidate.source ?? candidate.itemId] =
 				(result.otherCollection[candidate.source ?? candidate.itemId] ?? 0) + finalAmount;
 
-			const itemNpc = CROP_INFO[candidate.itemId as Crop]?.npc ?? 0;
+			const itemNpc = getCropNpcPrice(candidate.itemId as Crop, calcOptions.npcPrices);
 			if (itemNpc > 0) {
 				result.coinSources[candidate.source ?? candidate.itemId] =
 					(result.coinSources[candidate.source ?? candidate.itemId] ?? 0) + finalAmount * itemNpc;
@@ -357,7 +371,13 @@ export function calculateDetailedDropsFromEffects(
 		const { addRarePct, mulRare, mulDrop, applied } = resolveDropEffects(effects, specialCtx);
 		const totalMultiplier = (1 + addRarePct / 100) * mulRare * mulDrop;
 		if (totalMultiplier !== 1 && totalMultiplier > 0) {
-			const newAmount = calculateAverageSpecialCrops(blocksBroken, crop, armorPieces, totalMultiplier);
+			const newAmount = calculateAverageSpecialCrops(
+				blocksBroken,
+				crop,
+				armorPieces,
+				totalMultiplier,
+				calcOptions.specialCropNpcPrices?.[specialCrop]
+			);
 			const specialCropId = SPECIAL_CROP_INFO[specialCrop].id;
 			result.otherCollection[specialCrop] = newAmount.amount;
 
