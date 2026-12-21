@@ -27,4 +27,7 @@ export * from './util/ratecalc-effects.js';
 export * from './util/ratecalc.js';
 export * from './util/skyblocktime.js';
 export * from './util/weather.js';
+export * from './weight/farming-eras.js';
+export * from './weight/pests.js';
 export * from './weight/weightcalc.js';
+export * from './weight/types.js';

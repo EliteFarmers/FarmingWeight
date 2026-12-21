@@ -6,12 +6,10 @@ import {
 	GARDEN_BESTIARY_BRACKETS,
 	GARDEN_BESTIARY_NAMES,
 	PEST_BESTIARY_IDS,
-	PEST_COLLECTION_ADJUSTMENTS,
-	PEST_COLLECTION_BRACKETS,
 	PEST_EXCHANGE_RATES,
-	PEST_TO_CROP,
 	type Pest,
 } from '../constants/pests.js';
+import { calcUncountedCropsFromPests } from '../weight/weightcalc.js';
 
 type BestiaryBracketEntries = readonly (readonly [number, number])[];
 
@@ -118,57 +116,8 @@ export function getGardenBestiaryProgress(bestiaryKills: Record<string, number>)
 	return progress;
 }
 
-export function uncountedCropsFromPests(pestKills: Record<string, number>): Partial<Record<Crop, number>> {
-	const crops = {} as Partial<Record<Crop, number>>;
-	const brackets = PEST_COLLECTION_BRACKETS;
-
-	for (const [bestiaryKey, pestId] of PEST_BESTIARY_ENTRIES) {
-		let kills = pestKills[bestiaryKey];
-		if (!kills || !pestId) continue;
-
-		const crop = PEST_TO_CROP[pestId];
-		if (!crop) continue;
-
-		let pestsToCount = 0;
-		let totalDrops = 0;
-		for (let i = 0; i < brackets.length; i++) {
-			const bracket = brackets[i] as number;
-			// Exit if there are no more pests to calculate
-			if (kills <= 0) break;
-
-			const bracketCrops =
-				PEST_COLLECTION_ADJUSTMENTS[pestId as keyof typeof PEST_COLLECTION_ADJUSTMENTS][bracket] ?? 0;
-
-			// Use the last bracket for all remaining pests
-			if (i === brackets.length - 1) {
-				totalDrops += Math.ceil(bracketCrops * kills);
-				continue;
-			}
-
-			// Get the next bracket to find the maximum pests in the current bracket
-			const nextBracket = brackets.at(i + 1);
-			if (nextBracket === undefined) break;
-
-			if (!Number.isInteger(nextBracket)) continue;
-
-			// Calculate the pests to count in the current bracket
-			pestsToCount = Math.min(nextBracket - pestsToCount, kills);
-
-			if (bracketCrops === 0) {
-				// If the value is 0, we don't need to calculate the drops
-				kills -= pestsToCount;
-				continue;
-			}
-
-			// Calculate the drops for the current bracket
-			kills -= pestsToCount;
-			totalDrops += Math.ceil(bracketCrops * pestsToCount);
-		}
-
-		crops[crop] = totalDrops;
-	}
-
-	return crops;
+export function uncountedCropsFromPests(pestKills: Record<string, unknown>): Partial<Record<Crop, number>> {
+	return calcUncountedCropsFromPests(pestKills).uncountedCrops;
 }
 
 function sortBestiaryBracketEntries(

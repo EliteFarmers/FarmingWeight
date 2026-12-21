@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { Crop } from '../constants/crops.js';
-import { getPestName, PEST_COLLECTION_ADJUSTMENTS, Pest } from '../constants/pests.js';
+import { getPestName, Pest } from '../constants/pests.js';
+import { PEST_SUBTRACTION_PER_KILL } from '../weight/pests.js';
 import { fortuneFromPestBestiary, uncountedCropsFromPests, unlockedPestBestiaryTiers } from './pests.js';
 
 test('Pest bestiary fortune', () => {
@@ -20,18 +21,22 @@ test('Pest names use bestiary ids for display names', () => {
 
 test('Uncounted crops from pests', () => {
 	const bestiaryKills = {
-		pest_fly_1: 13414,
-		pest_beetle_1: 10,
+		pest_fly_1: 150,
+		pest_beetle_1: 50,
 		pest_worm_1: 51,
-		pest_mouse_1: 4,
+		pest_mouse_1: 50,
+		pest_lunar_moth_1: 60,
+		last_killed_mob: 'pest_worm_1',
 	};
 
 	const uncounted = uncountedCropsFromPests(bestiaryKills);
 
-	expect(Object.values(uncounted)).toHaveLength(3);
 	expect(uncounted[Crop.NetherWart]).toBe(0);
-	expect(uncounted[Crop.Melon]).toBe(Math.ceil(PEST_COLLECTION_ADJUSTMENTS[Pest.Worm][50] ?? 0));
-	expect(uncounted[Crop.Wheat]).toBe(0);
+	expect(uncounted[Crop.Wheat]).toBeCloseTo(100 * PEST_SUBTRACTION_PER_KILL[Pest.Fly], 4);
+	expect(uncounted[Crop.Melon]).toBeCloseTo(1 * PEST_SUBTRACTION_PER_KILL[Pest.Worm], 4);
+	expect(uncounted[Crop.Sunflower]).toBeGreaterThan(350_000);
+	expect(uncounted[Crop.Moonflower]).toBeCloseTo(uncounted[Crop.Sunflower] ?? 0, 2);
+	expect(uncounted[Crop.WildRose]).toBeGreaterThan(350_000);
 });
 
 test('Bestiary tiers', () => {

@@ -1,3 +1,7 @@
+import type { Crop } from '../constants/crops.js';
+import { getCropFromContestKey } from './names.js';
+import { SkyBlockTime } from './skyblocktime.js';
+
 export type JacobContestMedal = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
 
 export interface RawJacobContest {
@@ -10,20 +14,46 @@ export interface RawJacobContest {
 
 export interface JacobContest {
 	collected: number;
+	crop?: Crop;
+	timestamp?: number;
 	position?: number;
 	participants?: number;
 	medal?: JacobContestMedal;
 }
 
-export function formatJacobContests(contests: RawJacobContest[]): JacobContest[] {
-	return contests.map((contest) => {
-		return {
+export function formatJacobContests(contests: RawJacobContest[] | Record<string, RawJacobContest>): JacobContest[] {
+	if (Array.isArray(contests)) {
+		return contests.map((contest) => ({
 			collected: contest.collected,
 			position: contest.claimed_position,
 			participants: contest.claimed_participants,
 			medal: calculateJacobContestMedal(contest),
-		};
-	});
+		}));
+	}
+
+	return parseRawJacobContests(contests);
+}
+
+/**
+ * Parse a raw Hypixel API `jacob2.contests` dictionary keyed by `year:month_day:CROP_ID`
+ * into structured contest entries.
+ */
+export function parseRawJacobContests(contests: Record<string, RawJacobContest>): JacobContest[] {
+	const parsed: JacobContest[] = [];
+	for (const [key, contest] of Object.entries(contests)) {
+		if (!contest || typeof contest.collected !== 'number') continue;
+		const crop = getCropFromContestKey(key);
+		const timestamp = SkyBlockTime.fromContestKey(key).unixSeconds;
+		parsed.push({
+			collected: contest.collected,
+			crop,
+			timestamp,
+			position: contest.claimed_position,
+			participants: contest.claimed_participants,
+			medal: calculateJacobContestMedal(contest),
+		});
+	}
+	return parsed;
 }
 
 export function calculateJacobContestMedal(contest: RawJacobContest): JacobContestMedal | undefined {
