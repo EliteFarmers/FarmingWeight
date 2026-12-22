@@ -71,7 +71,12 @@ export interface CropWeightBreakdown {
 	crop: WeightCrop;
 	collection: number;
 	divisor: number;
+	/** Raw 3,000 Fortune pest drops subtracted before pest credits. */
 	uncounted: number;
+	/** Pest credit weight attributed back to this crop (from progression and legacy credits). */
+	pestCredit: number;
+	/** Effective pest drops subtracted after this crop's attributed pest credit. */
+	netUncounted: number;
 	countedCollection: number;
 	weight: number;
 	prePestFloor: number;

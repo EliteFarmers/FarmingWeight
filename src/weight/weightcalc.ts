@@ -20,10 +20,13 @@ import {
 	LEGACY_PEST_BASE_RATE,
 	LEGACY_PEST_CONTEST_BLEND,
 	LEGACY_PEST_CUTOFF_TIMESTAMP,
+	LEGACY_PEST_RATE_BLEND_ALLOWANCE,
 	LEGACY_PEST_TIERS,
 	LUNAR_MOTH_FLOWER_CROPS,
 	MIN_CONTEST_WEIGHT,
+	MIN_PRE_SCALING_CONTEST_CROPS,
 	normalizePestKills,
+	PEST_FORTUNE_SCALING_TIMESTAMP,
 	PEST_FREE_KILLS,
 	PEST_KEPT_WEIGHT,
 	PEST_MAX_FORTUNE,
@@ -343,12 +346,12 @@ export class FarmingWeight {
 	 */
 	private computePestProgressionCredit(totalCountedKills: number): number {
 		if (totalCountedKills <= 0) return 0;
-		
+
 		let credit = 0;
-		
+
 		for (const tier of PEST_PROGRESSION_TIERS) {
 			if (tier.fortune >= PEST_MAX_FORTUNE) continue;
-			
+
 			const hi = tier.maxKills ?? Number.POSITIVE_INFINITY;
 			const killsInTier = Math.max(0, Math.min(totalCountedKills, hi) - tier.minKills);
 
@@ -359,7 +362,7 @@ export class FarmingWeight {
 					PEST_PROGRESSION_WEIGHT_PER_KILL;
 			}
 		}
-		
+
 		return credit;
 	}
 
@@ -369,20 +372,20 @@ export class FarmingWeight {
 	 */
 	private computeLegacyPestCredit(legacyPestKills: number, legacyPestRate: number): number {
 		if (legacyPestKills <= 0 || legacyPestRate <= 0) return 0;
-		
+
 		let credit = 0;
-		
+
 		for (const tier of LEGACY_PEST_TIERS) {
 			if (tier.fortune <= 0) continue;
-		
+
 			const hi = tier.maxKills ?? Number.POSITIVE_INFINITY;
 			const killsInTier = Math.max(0, Math.min(legacyPestKills, hi) - tier.minKills);
-		
+
 			if (killsInTier > 0) {
 				credit += killsInTier * (tier.fortune / PEST_MAX_FORTUNE) * legacyPestRate;
 			}
 		}
-		
+
 		return credit;
 	}
 
@@ -405,7 +408,12 @@ export class FarmingWeight {
 			}
 
 			const contestWeight = contest.collected / CROP_DIVISORS[contest.crop];
-			if (contestWeight < MIN_CONTEST_WEIGHT) continue;
+			// Before Patch 0.20.8 pest drops did not scale with Farming Fortune, so use a 1,000-crop floor instead of 0.03w
+			const qualifies =
+				contest.timestamp < PEST_FORTUNE_SCALING_TIMESTAMP
+					? contest.collected >= MIN_PRE_SCALING_CONTEST_CROPS
+					: contestWeight >= MIN_CONTEST_WEIGHT;
+			if (!qualifies) continue;
 
 			countByTs.set(contest.timestamp, (countByTs.get(contest.timestamp) ?? 0) + 1);
 			cropWeight.set(contest.crop, (cropWeight.get(contest.crop) ?? 0) + contestWeight);
@@ -469,28 +477,28 @@ export class FarmingWeight {
 
 			for (let offsetDays = 0; offsetDays < SOFT_CAP_WINDOW_DAYS; offsetDays++) {
 				const bucketCropWeight = new Map<number, Map<WeightCrop, number>>();
-				
+
 				for (const [day, dayMap] of dailyCropWeight) {
 					const bucket = Math.floor((day + offsetDays) / SOFT_CAP_WINDOW_DAYS);
 					let bucketMap = bucketCropWeight.get(bucket);
-				
+
 					if (!bucketMap) {
 						bucketMap = new Map<WeightCrop, number>();
 						bucketCropWeight.set(bucket, bucketMap);
 					}
-				
+
 					for (const [crop, weight] of dayMap) {
 						bucketMap.set(crop, (bucketMap.get(crop) ?? 0) + weight);
 					}
 				}
-				
+
 				for (const bucketMap of bucketCropWeight.values()) {
 					let bestInBucket = 0;
-				
+
 					for (const weight of bucketMap.values()) {
 						if (weight > bestInBucket) bestInBucket = weight;
 					}
-				
+
 					bestSumAcrossOffsets += bestInBucket;
 				}
 			}
@@ -514,9 +522,11 @@ export class FarmingWeight {
 			baseLegacyAllowance - Math.max(0, baseLegacyAllowance - ALLOWANCE_SOFT_CAP) * excessTrimFactor
 		);
 
+		// Phase in contest crop-mix influence linearly up to 200k legacy allowance (frozen post-trim value)
 		const contestGapMean = contestWeightSum > 0 ? weightedGapSum / contestWeightSum : LEGACY_PEST_BASE_RATE;
-		const legacyPestRate =
-			(1 - LEGACY_PEST_CONTEST_BLEND) * LEGACY_PEST_BASE_RATE + LEGACY_PEST_CONTEST_BLEND * contestGapMean;
+		const contestBlend =
+			LEGACY_PEST_CONTEST_BLEND * Math.min(1, legacyPestAllowance / LEGACY_PEST_RATE_BLEND_ALLOWANCE);
+		const legacyPestRate = LEGACY_PEST_BASE_RATE + contestBlend * (contestGapMean - LEGACY_PEST_BASE_RATE);
 
 		return { baseLegacyAllowance, legacyPestAllowance, legacyPestRate };
 	}
@@ -630,9 +640,20 @@ export class FarmingWeight {
 	private computeCropState() {
 		const cropWeights = emptyWeightCropMap();
 		const cropBreakdown = {} as Record<WeightCrop, CropWeightBreakdown>;
+		const rawRows: {
+			crop: WeightCrop;
+			collection: number;
+			divisor: number;
+			uncounted: number;
+			subWeight: number;
+			prePestFloor: number;
+			deficitWeight: number;
+		}[] = [];
+
 		let cropBaseWeight = 0;
 		let unflooredCropWeight = 0;
 		let totalPestSubtractedWeight = 0;
+		let totalDeficitWeight = 0;
 
 		for (const crop of WEIGHT_CROPS) {
 			const collection = Math.max(0, this.collection[crop] ?? 0);
@@ -644,25 +665,24 @@ export class FarmingWeight {
 			const floored = rawCounted < prePestFloor;
 
 			const countedCollection = Math.max(prePestFloor, rawCounted);
-			const weight = countedCollection / divisor;
+			const baseWeight = countedCollection / divisor;
+			const subWeight = uncounted / divisor;
+			const deficitWeight = floored ? (prePestFloor - rawCounted) / divisor : 0;
 
-			cropWeights[crop] = weight;
-			cropBaseWeight += weight;
+			cropBaseWeight += baseWeight;
 			unflooredCropWeight += rawCounted / divisor;
-			totalPestSubtractedWeight += uncounted / divisor;
+			totalPestSubtractedWeight += subWeight;
+			totalDeficitWeight += deficitWeight;
 
-			cropBreakdown[crop] = {
+			rawRows.push({
 				crop,
 				collection,
 				divisor,
 				uncounted,
-				countedCollection,
-				weight,
+				subWeight,
 				prePestFloor,
-				prePestFloorWeight: prePestFloor / divisor,
-				floored,
-				subtractionDeficit: floored ? prePestFloor - rawCounted : 0,
-			};
+				deficitWeight,
+			});
 		}
 
 		// Cap combined pest credits at totalPestSubtractedWeight and absorb floored deficits
@@ -674,6 +694,47 @@ export class FarmingWeight {
 		const cropWeight = Math.max(cropBaseWeight, unflooredCropWeight + cappedPestCredit);
 		const pestCreditWeight = Math.max(0, cropWeight - cropBaseWeight);
 		const pestDeficitWeight = Math.max(0, cropBaseWeight - (unflooredCropWeight + cappedPestCredit));
+
+		// Attribute cappedPestCredit back onto individual crops through each crop's pest subtraction
+		const hasActiveDeficit = cappedPestCredit <= totalDeficitWeight;
+		const remCredit = Math.max(0, cappedPestCredit - totalDeficitWeight);
+		const totalRoomWeight = Math.max(0, totalPestSubtractedWeight - totalDeficitWeight);
+
+		for (const row of rawRows) {
+			let pestCredit = 0;
+			if (cappedPestCredit > 0 && row.subWeight > 0) {
+				if (hasActiveDeficit) {
+					pestCredit =
+						totalDeficitWeight > 0 ? cappedPestCredit * (row.deficitWeight / totalDeficitWeight) : 0;
+				} else {
+					const roomWeight = Math.max(0, row.subWeight - row.deficitWeight);
+					pestCredit =
+						row.deficitWeight + (totalRoomWeight > 0 ? remCredit * (roomWeight / totalRoomWeight) : 0);
+				}
+			}
+
+			const netUncounted = Math.max(0, row.uncounted - pestCredit * row.divisor);
+			const rawAfterCredit = row.collection - netUncounted;
+			const floored = hasActiveDeficit && row.deficitWeight > 0 && rawAfterCredit < row.prePestFloor - 1e-6;
+			const countedCollection = floored ? row.prePestFloor : Math.max(row.prePestFloor, rawAfterCredit);
+			const weight = countedCollection / row.divisor;
+
+			cropWeights[row.crop] = weight;
+			cropBreakdown[row.crop] = {
+				crop: row.crop,
+				collection: row.collection,
+				divisor: row.divisor,
+				uncounted: row.uncounted,
+				pestCredit,
+				netUncounted,
+				countedCollection,
+				weight,
+				prePestFloor: row.prePestFloor,
+				prePestFloorWeight: row.prePestFloor / row.divisor,
+				floored,
+				subtractionDeficit: floored ? Math.max(0, row.prePestFloor - rawAfterCredit) : 0,
+			};
+		}
 
 		this.cropWeights = cropWeights;
 

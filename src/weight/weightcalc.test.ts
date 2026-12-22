@@ -7,8 +7,10 @@ import { uncountedCropsFromPests } from '../util/pests.js';
 import { CROP_DIVISORS, FARMING_ERAS, getEraForTimestamp, WEIGHT_CROPS, type WeightCrop } from './farming-eras.js';
 import {
 	ALLOWANCE_SOFT_CAP,
+	CROP_LEGACY_PEST_GAP,
 	KILLS_PER_2CROP_CONTEST,
 	KILLS_PER_3CROP_CONTEST,
+	LEGACY_PEST_BASE_RATE,
 	PEST_KEPT_WEIGHT,
 	PEST_PROGRESSION_TIERS,
 	SINGLE_CROP_PEST_WEIGHT_SPECS,
@@ -703,5 +705,104 @@ describe('FarmingWeight calculator', () => {
 		expect(afterFuture.pestSummary.legacyPestRate).toBeCloseTo(ordered.pestSummary.legacyPestRate, 12);
 		expect(afterFuture.historicalContestBonus).toBeCloseTo(ordered.historicalContestBonus, 12);
 		expect(afterFuture.totalWeight).toBeCloseTo(ordered.totalWeight, 9);
+	});
+
+	it('attributes pest credits back onto crops so cropWeights always sum exactly to cropWeight', () => {
+		// Mimics a legacy pest farmer whose Cactus raw post-buff subtraction exceeds collection
+		// while legacy + progression credits cover the shortfall and refund remaining subtraction
+		const collections = emptyCrops();
+		collections[Crop.Cactus] = 1_023_900_000;
+		collections[Crop.Wheat] = 1_043_300_000;
+		collections[Crop.Pumpkin] = 1_014_600_000;
+		collections[Crop.Melon] = 500_000_000; // zero Worm kills -> must receive 0 pest credit
+
+		const result = createFarmingWeightCalculator({
+			collection: collections,
+			pests: { [Pest.Mite]: 25_984, [Pest.Fly]: 6_408, [Pest.Rat]: 14_379 },
+			contests: makeLegacyContestsForAllowance(45_000),
+		}).getWeightInfo();
+
+		const sumCropWeights = Object.values(result.cropWeights).reduce((a, b) => a + b, 0);
+		expect(sumCropWeights).toBeCloseTo(result.cropWeight, 9);
+
+		// Cactus is restored to a positive weight (not floored to 0) and Melon gets 0 credit
+		const cactus = result.cropBreakdown[Crop.Cactus];
+		expect(cactus.floored).toBe(false);
+		expect(cactus.weight).toBeGreaterThan(2_000);
+		expect(cactus.pestCredit).toBeGreaterThan(0);
+		expect(cactus.netUncounted).toBeLessThan(cactus.uncounted);
+		expect((cactus.collection - cactus.netUncounted) / cactus.divisor).toBeCloseTo(cactus.weight, 9);
+
+		expect(result.cropBreakdown[Crop.Melon].pestCredit).toBe(0);
+		expect(result.cropBreakdown[Crop.Melon].weight).toBeCloseTo(
+			collections[Crop.Melon] / CROP_DIVISORS[Crop.Melon],
+			9
+		);
+
+		for (const crop of WEIGHT_CROPS) {
+			const row = result.cropBreakdown[crop];
+			expect(row.weight).toBeGreaterThanOrEqual(row.prePestFloorWeight - 1e-9);
+			expect(row.weight).toBeLessThanOrEqual(row.collection / row.divisor + 1e-9);
+			expect(row.pestCredit).toBeGreaterThanOrEqual(0);
+			expect(row.pestCredit).toBeLessThanOrEqual(row.uncounted / row.divisor + 1e-9);
+		}
+	});
+
+	it('uses the 1,000-crop floor before Nov 19 2024 and phases in contest crop-mix rate up to 200k allowance', () => {
+		const prePatchTs = Math.floor(Date.UTC(2024, 5, 1, 0, 0, 0) / 1000);
+		const postPatchTs = Math.floor(Date.UTC(2025, 5, 1, 0, 0, 0) / 1000);
+
+		// 2,000 Melon is ~0.004w (< 0.03w), so it qualifies pre-Nov-19-2024 (>= 1,000 crops) but not after
+		const contests: WeightContestEntry[] = [
+			// Pre-patch 3-crop window with 2,000 Melon, 1,500 Carrot, 1,000 Potato -> qualifies (350 kills)
+			{ crop: Crop.Melon, timestamp: prePatchTs, collected: 2_000 },
+			{ crop: Crop.Carrot, timestamp: prePatchTs, collected: 1_500 },
+			{ crop: Crop.Potato, timestamp: prePatchTs, collected: 1_000 },
+			// Pre-patch window with < 1,000 crops -> ignored
+			{ crop: Crop.Melon, timestamp: prePatchTs + 3600, collected: 999 },
+			{ crop: Crop.Carrot, timestamp: prePatchTs + 3600, collected: 999 },
+			{ crop: Crop.Potato, timestamp: prePatchTs + 3600, collected: 999 },
+			// Post-patch 3-crop window with 2,000 Melon/Carrot/Potato (< 0.03w) -> ignored
+			{ crop: Crop.Melon, timestamp: postPatchTs, collected: 2_000 },
+			{ crop: Crop.Carrot, timestamp: postPatchTs, collected: 2_000 },
+			{ crop: Crop.Potato, timestamp: postPatchTs, collected: 2_000 },
+		];
+
+		const res = createFarmingWeightCalculator({
+			collection: fullCrops(),
+			pests: { [Pest.Fly]: 1_000 },
+			contests,
+		}).getWeightInfo();
+
+		expect(res.pestSummary.legacyPestAllowance).toBe(KILLS_PER_3CROP_CONTEST);
+
+		// Verify 200k rate phase-in: at 100k allowance (50% of 200k), blend is 25% instead of 50%,
+		// and does not shift as future pest kills increase
+		const wheatOnly100k: WeightContestEntry[] = [];
+		const c3Count = Math.floor(100_000 / KILLS_PER_3CROP_CONTEST); // 285 -> 99,750 allowance
+		for (let i = 0; i < c3Count; i++) {
+			const ts = postPatchTs + (i + 10) * 3600;
+			wheatOnly100k.push({ crop: Crop.Wheat, timestamp: ts, collected: 100_000_000 });
+			wheatOnly100k.push({ crop: Crop.Carrot, timestamp: ts, collected: 10_000 });
+			wheatOnly100k.push({ crop: Crop.Potato, timestamp: ts, collected: 10_000 });
+		}
+		const lowKills = createFarmingWeightCalculator({
+			collection: fullCrops(),
+			pests: { [Pest.Fly]: 10_000 },
+			contests: wheatOnly100k,
+		}).getWeightInfo();
+		const highKills = createFarmingWeightCalculator({
+			collection: fullCrops(),
+			pests: { [Pest.Fly]: 250_000 },
+			contests: wheatOnly100k,
+		}).getWeightInfo();
+
+		const expectedAllowance = c3Count * KILLS_PER_3CROP_CONTEST;
+		const expectedBlend = 0.5 * (expectedAllowance / 200_000);
+		const expectedApproxRate =
+			LEGACY_PEST_BASE_RATE + expectedBlend * (CROP_LEGACY_PEST_GAP[Crop.Wheat] - LEGACY_PEST_BASE_RATE);
+		expect(lowKills.pestSummary.legacyPestRate).toBeCloseTo(expectedApproxRate, 3);
+		// Rate must remain frozen regardless of lifetime kills
+		expect(highKills.pestSummary.legacyPestRate).toBeCloseTo(lowKills.pestSummary.legacyPestRate, 12);
 	});
 });

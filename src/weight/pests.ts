@@ -15,9 +15,14 @@ export const KILLS_PER_3CROP_CONTEST = 350;
 export const ALLOWANCE_SOFT_CAP = 180_000;
 export const LEGACY_PEST_BASE_RATE = 0.165;
 export const LEGACY_PEST_CONTEST_BLEND = 0.5;
+/** Legacy allowance at which the contest crop-mix rate blend reaches its full 50% weight. */
+export const LEGACY_PEST_RATE_BLEND_ALLOWANCE = 200_000;
 
 export const PESTS_LAUNCH_TIMESTAMP = Math.floor(Date.UTC(2023, 10, 14) / 1000);
+/** Patch 0.20.8 (Nov 19, 2024 15:00 UTC), when pest crop drops began scaling with Farming Fortune. */
+export const PEST_FORTUNE_SCALING_TIMESTAMP = Math.floor(Date.UTC(2024, 10, 19, 15, 0, 0) / 1000);
 export const LEGACY_PEST_CUTOFF_TIMESTAMP = Math.floor(Date.UTC(2026, 10, 17, 15, 0, 0) / 1000);
+export const MIN_PRE_SCALING_CONTEST_CROPS = 1_000;
 export const MIN_CONTEST_WEIGHT = 0.03;
 
 const RARE_OVERBLOOM_MULTIPLIER = 1 + PEST_RARE_DROP_OVERBLOOM / 100;
