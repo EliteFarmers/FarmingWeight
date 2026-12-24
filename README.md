@@ -20,7 +20,9 @@ The goal of this package is to provide an easy way to pass in existing data and 
 
 ### Farming Weight Calculator
 
-The `createFarmingWeightCalculator` function is the main entry point for this package. It takes in a single object with data required for the full farming weight calculation. Data can be skipped, and the weight calculator will skip the related weight that would be calculated from that data.
+The `createFarmingWeightCalculator` function is the main entry point for this package. It takes in a single object with the profile member data needed for the full farming weight calculation.
+
+Passing `contests` with timestamps and crops is required for an accurate result, not just for medals. Contest history is also used to compute the Historical Contest Bonus, Pre-Pest Collection Floors, and the Legacy Pest Credit. You can pass either the raw `jacobs_contest.contests` dictionary keyed by `year:month_day:CROP_ID` or an array of structured `FarmingWeightContestInput` objects with `crop`, `timestamp` (Unix seconds), and `collected`.
 
 ```ts
 import { createFarmingWeightCalculator } from 'farming-weight';
@@ -31,18 +33,18 @@ const calculator = createFarmingWeightCalculator({
 	collection: member.collection,
 	farmingXp: member.player_data?.experience?.SKILL_FARMING,
 	levelCapUpgrade: member.jacobs_contest?.perks?.farming_level_cap,
-	anitaBonusFarmingFortuneLevel?: member.jacobs_contest?.perks?.double_drops,
-	minions: member.player_data?.crafted_generators, // You should also include minions crafted from other members on the same profile
-	contests: Object.values(member.jacob_contest?.contests ?? {}),
-	pests: member.bestiary.kills
-})
+	anitaBonusFarmingFortuneLevel: member.jacobs_contest?.perks?.double_drops,
+	minions: member.player_data?.crafted_generators, // Include minions crafted from other members on the same profile
+	contests: member.jacobs_contest?.contests, // Keep the keyed dictionary (or pass { crop, timestamp, collected }[])
+	pests: member.bestiary?.kills,
+});
 
-// Can pass in some values instead of calculating them (you can exclude contests above if you do this)
+// You can still override earned medal counts directly if needed, the whole contests list is needed for weight calculation though
 calculator.setEarnedMedals({
 	diamond: /* Number of diamond medals */,
 	platinum: /* Number of platinum medals */,
 	gold: /* Number of gold medals */,
-})
+});
 
 const weight = calculator.getWeightInfo();
 
@@ -50,8 +52,10 @@ console.log(weight.totalWeight);
 // 10000.53 (or whatever the total weight is)
 
 console.log(weight.bonusSources);
-// { "Contest Medals": 123.25, "Farming Level": 250, ... }
+// { "Farming 60": 250, "Contest Medals": 123.25, "Historical Contests": 412.8, ... }
 
+console.log(weight.pestSummary);
+// { totalKills, totalCountedKills, legacyPestAllowance, legacyPestKills, modernPestKills, ... }
 ```
 
 ### Rates Calculator

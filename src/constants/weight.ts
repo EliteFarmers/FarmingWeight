@@ -1,21 +1,21 @@
+import { CROP_DIVISORS } from '../weight/farming-eras.js';
 import { Crop } from './crops.js';
 
-// https://api.elitebot.dev/weights
 export const CROP_WEIGHT: Record<Crop, number> = {
-	[Crop.Cactus]: 178730.65,
-	[Crop.Carrot]: 300000,
-	[Crop.CocoaBeans]: 276733.75,
-	[Crop.Melon]: 488435.88,
-	[Crop.Mushroom]: 90944.27,
-	[Crop.NetherWart]: 248606.81,
-	[Crop.Potato]: 298328.17,
-	[Crop.Pumpkin]: 99236.12,
-	[Crop.SugarCane]: 198885.45,
-	[Crop.Wheat]: 100000,
+	[Crop.Cactus]: CROP_DIVISORS[Crop.Cactus],
+	[Crop.Carrot]: CROP_DIVISORS[Crop.Carrot],
+	[Crop.CocoaBeans]: CROP_DIVISORS[Crop.CocoaBeans],
+	[Crop.Melon]: CROP_DIVISORS[Crop.Melon],
+	[Crop.Mushroom]: CROP_DIVISORS[Crop.Mushroom],
+	[Crop.NetherWart]: CROP_DIVISORS[Crop.NetherWart],
+	[Crop.Potato]: CROP_DIVISORS[Crop.Potato],
+	[Crop.Pumpkin]: CROP_DIVISORS[Crop.Pumpkin],
+	[Crop.SugarCane]: CROP_DIVISORS[Crop.SugarCane],
+	[Crop.Wheat]: CROP_DIVISORS[Crop.Wheat],
 	[Crop.Seeds]: 0,
-	[Crop.Sunflower]: 200000,
-	[Crop.Moonflower]: 200000,
-	[Crop.WildRose]: 200000,
+	[Crop.Sunflower]: CROP_DIVISORS[Crop.Sunflower],
+	[Crop.Moonflower]: CROP_DIVISORS[Crop.Moonflower],
+	[Crop.WildRose]: CROP_DIVISORS[Crop.WildRose],
 };
 
 export const TIER_12_MINIONS: readonly string[] = [
